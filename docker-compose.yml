@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  # 1. Vector Database
+  chromadb:
+    image: chromadb/chroma:0.4.24
+    ports:
+      - "8000:8000"
+    volumes:
+      - chromadb-data:/chroma/data
+    environment:
+      - IS_PERSISTENT=TRUE
+      - PERSIST_DIRECTORY=/chroma/data
+    restart: unless-stopped
+
+  # 2. FastAPI Backend
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8000"
+    volumes:
+      - ./storage:/app/storage
+      - ./sql_app.db:/app/sql_app.db
+    environment:
+      - DATABASE_URL=sqlite:///./sql_app.db
+      - UPLOAD_DIR=/app/storage
+      - CHROMA_DB_PATH=/chroma/data
+      - JWT_SECRET=super-secret-key-change-in-production
+      - JWT_ALGORITHM=HS256
+      - ACCESS_TOKEN_EXPIRE_MINUTES=60
+      - OPENAI_API_KEY=mock_key_for_testing
+    depends_on:
+      - chromadb
+    restart: unless-stopped
+
+  # 3. React Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  chromadb-data:

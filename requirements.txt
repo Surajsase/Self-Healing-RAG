@@ -1,0 +1,17 @@
+chromadb
+email-validator
+fastapi
+fpdf2
+gTTS
+langgraph
+openai
+openpyxl
+passlib
+pydantic-settings
+python-docx
+python-jose[cryptography]
+python-multipart
+python-pptx
+pypdf
+sqlalchemy
+uvicorn[standard]
